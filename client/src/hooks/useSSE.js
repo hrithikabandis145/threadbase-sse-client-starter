@@ -1,4 +1,5 @@
-// hooks/useSSE.js
+
+ // hooks/useSSE.js
 // ─────────────────────────────────────────────────────────────
 // TASK 1: implement this hook so the React app can receive
 //         server-sent events from /api/notifications/stream.
@@ -33,7 +34,27 @@ export function useSSE(url, onMessage) {
   useEffect(() => {
     // TODO: implement the hook body here.
     // Remove this comment and the line below when you are done.
-    return;
+    if (!user) {
+      return;
+    }
+
+    const source = new EventSource(url, {
+      withCredentials: true,
+    });
+
+    source.onmessage = (event) => {
+      try {
+        onMessage(JSON.parse(event.data));
+      } catch (error) {
+        console.error("Failed to parse SSE event:", error);
+      }
+    };
+
+    source.onerror = (error) => {
+      console.error("SSE connection error:", error);
+    };
+
+    return () => source.close();
 
   }, [url, user, onMessage]);
 }
